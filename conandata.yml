@@ -1,0 +1,4 @@
+patches:
+  - patch_file: "patches/schccomp.patch"
+    patch_description: "Comment out fullsdkcd.h include to avoid missing header"
+
