@@ -1,7 +1,7 @@
-diff --git a/comp/include/schccomp.h b/comp/include/schccomp.h
+diff --git a/full-sdk/comp/include/schccomp.h b/full-sdk/comp/include/schccomp.h
 index 7430e01c..e31ea6d6 100644
---- a/comp/include/schccomp.h
-+++ b/comp/include/schccomp.h
+--- a/full-sdk/comp/include/schccomp.h
++++ b/full-sdk/comp/include/schccomp.h
 @@ -18,7 +18,7 @@
  #ifndef SCHCCOMP_H
  #define SCHCCOMP_H

@@ -1,12 +1,11 @@
 from conan import ConanFile
 from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
-from conan.tools.files import get, copy, mkdir, collect_libs
+from conan.tools.files import copy, collect_libs, apply_conandata_patches
 from conan.tools.scm import Git
-from conan.errors import ConanException, ConanInvalidConfiguration
-import os, shutil
+import os
 
 
-class AsconConanRecipe(ConanFile):
+class SchcSdkConanRecipe(ConanFile):
     name = "schc-full-sdk"
     version = "1.0.0-beta"
     license = "Apache 2.0"
@@ -18,6 +17,8 @@ class AsconConanRecipe(ConanFile):
     user = "dochkas"
     channel = "stable"
 
+    exports_sources = "patches/*.patch"
+
     options = {
         "fPIC": [True, False],
         "shared": [True, False],
@@ -28,10 +29,19 @@ class AsconConanRecipe(ConanFile):
         "shared": False,
     }
 
+    src_root = "full-sdk"
+
     # TODO: Save the archive
     def source(self):
         git = Git(self)
-        git.clone("https://gitlab.com/lab-schc/sdk/full-sdk.git", target=self.source_folder, args=("--recursive", ))
+        git.clone(
+            "https://gitlab.com/lab-schc/sdk/full-sdk.git",
+            target=os.path.join(self.source_folder, self.src_root),
+            args=("--recursive",),
+        )
+
+        # Apply patches declared in conandata.yml
+        apply_conandata_patches(self)
 
     def config_options(self):
         if self.settings.os == "Windows":
@@ -50,7 +60,7 @@ class AsconConanRecipe(ConanFile):
 
     def build(self):
         cmake = CMake(self)
-        cmake.configure()
+        cmake.configure(build_script_folder=self.src_root)
         cmake.build()
 
     def package(self):
@@ -59,7 +69,10 @@ class AsconConanRecipe(ConanFile):
 
         # Headers
         headers = [
-            (os.path.join(self.source_folder, "comp", "include"), "schccomp.h"),
+            (os.path.join(self.source_folder, self.src_root, "utils", "include"), "utils.h"),
+            (os.path.join(self.source_folder, self.src_root, "comp", "include"), "parser.h"),
+            (os.path.join(self.source_folder, self.src_root, "comp", "include"), "rule.h"),
+            (os.path.join(self.source_folder, self.src_root, "comp", "include"), "schccomp.h"),
             (os.path.join(self.build_folder, "gcc-native"), "*.h")
         ]
         include_dst = os.path.join(self.package_folder, "include", "schc_sdk")
